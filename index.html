@@ -553,13 +553,21 @@ function setVoice(v){
   voice=v;store.set("voice",v);syncSettings();
   if(view==="chapters")renderChapters();
   if(cur&&cur.kind==="chapter"&&effectiveMode()==="mp3"){
+    const sent=curSent;
+    const oldStart=sentenceTime(sent,v==="female"?"male":"female");
+    const offset=oldStart!=null?Math.max(0,(audio.currentTime||0)-oldStart):0;
     const ratio=audio.duration?audio.currentTime/audio.duration
       :(cur.totalChars?cur.cum[curSent]/cur.totalChars:0);
     const wasPlaying=playing;
     audio.src=mp3Path(cur.id);audio.playbackRate=rate;
     audio.addEventListener("loadedmetadata",function h(){
       audio.removeEventListener("loadedmetadata",h);
-      if(audio.duration)audio.currentTime=audio.duration*ratio;
+      const start=sentenceTime(sent);
+      if(start!=null){
+        const next=sentenceTime(sent+1);
+        const maxOff=next!=null?Math.max(0,next-start-0.1):offset;
+        audio.currentTime=start+Math.min(offset,maxOff);
+      }else if(audio.duration)audio.currentTime=audio.duration*ratio;
       if(wasPlaying)audio.play().catch(()=>{});
       updatePlayerUI();
     });
@@ -709,6 +717,38 @@ function renderChapters(){
   });
 }
 function mp3Path(no){return (voice==="female"?"mp3-female/":"mp3/")+"ch"+String(no).padStart(2,"0")+".mp3"}
+/* 문장별 시작 시각(timing/chXX.json: {male:[초...],female:[초...]}) */
+function normTiming(arr,n){
+  if(!Array.isArray(arr)||!arr.length)return null;
+  let a=arr.map(Number).filter(x=>isFinite(x));
+  if(a.length===n+1)a=a.slice(1); /* 제목 낭독 구간 제외 */
+  if(a.length!==n)return null;
+  for(let i=1;i<a.length;i++)if(a[i]<a[i-1])a[i]=a[i-1];
+  return a;
+}
+function loadTiming(item){
+  if(!item||item.kind!=="chapter")return Promise.resolve(null);
+  const url="timing/ch"+String(item.id).padStart(2,"0")+".json";
+  return fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(d=>{
+      const tm={male:normTiming(d.male,item.sentences.length),
+                female:normTiming(d.female,item.sentences.length)};
+      if(!tm.male&&!tm.female)return null;
+      item.timing=tm;return tm;
+    }).catch(()=>null); /* 실패 시 글자 수 비율 폴백 */
+}
+function sentenceTime(i,v){
+  const a=cur&&cur.timing&&cur.timing[v||voice];
+  return a&&i>=0&&i<a.length?a[i]:null;
+}
+function sentenceAtTime(sec){
+  const a=cur&&cur.timing&&cur.timing[voice];
+  if(!a)return null;
+  let lo=0,hi=a.length-1,ans=0;
+  while(lo<=hi){const mid=(lo+hi)>>1;if(a[mid]<=sec){ans=mid;lo=mid+1}else hi=mid-1}
+  return ans;
+}
+function ratioTime(i){return audio.duration?audio.duration*cur.cum[i]/cur.totalChars:0}
 function dlName(c){return "K명리_Audio_Book_"+String(c.no).padStart(2,"0")+"_"+c.title.replace(/[\\/:*?"<>|]/g,"")+(voice==="female"?"_여성":"_남성")+".mp3"}
 
 /* ---------- 내 텍스트 ---------- */
@@ -873,7 +913,8 @@ function openItem(kind,id,autoplay){
   stopPlayback();
   const cum=[];let acc=0;
   for(const s of sentences){cum.push(acc);acc+=Math.max(1,(s[1]||s[0]).length)}
-  cur={kind:kind,id:id,title:title,sentences:sentences,cum:cum,totalChars:acc};
+  cur={kind:kind,id:id,title:title,sentences:sentences,cum:cum,totalChars:acc,timing:null};
+  const timingReady=loadTiming(cur);
   const p=getProgress(kind,id);
   curSent=p?Math.min(p.sent,sentences.length-1):0;
   $("readerTitle").textContent=title;
@@ -891,9 +932,11 @@ function openItem(kind,id,autoplay){
     audio.src=mp3Path(id);audio.playbackRate=rate;
     audio.addEventListener("loadedmetadata",function h(){
       audio.removeEventListener("loadedmetadata",h);
-      if(p&&p.time&&p.time<audio.duration-2)audio.currentTime=p.time;
-      else if(curSent>0&&audio.duration)audio.currentTime=audio.duration*cur.cum[curSent]/cur.totalChars;
-      updatePlayerUI();
+      timingReady.then(()=>{
+        if(p&&p.time&&p.time<audio.duration-2)audio.currentTime=p.time;
+        else if(curSent>0){const st=sentenceTime(curSent);audio.currentTime=st!=null?st:ratioTime(curSent)}
+        updatePlayerUI();
+      });
     });
   }else{
     audio.removeAttribute("src");audio.load();
@@ -983,6 +1026,8 @@ function seekSeconds(d){
   if(!cur)return;
   if(effectiveMode()==="mp3"&&audio.duration){
     audio.currentTime=Math.max(0,Math.min(audio.duration,audio.currentTime+d));
+    const si=sentenceAtTime(audio.currentTime);
+    if(si!=null&&si!==curSent){curSent=si;highlight(true);saveProgress()}
     updatePlayerUI();
   }else seekToSentence(Math.max(0,Math.min(cur.sentences.length-1,curSent+(d>0?1:-1))));
 }
@@ -998,7 +1043,9 @@ function seekToSentence(i){
   if(!cur)return;
   curSent=i;highlight(true);saveProgress();
   if(effectiveMode()==="mp3"){
-    if(audio.duration)audio.currentTime=audio.duration*cur.cum[i]/cur.totalChars;
+    const st=sentenceTime(i);
+    if(st!=null)audio.currentTime=st;
+    else if(audio.duration)audio.currentTime=ratioTime(i);
   }else if(playing){
     speakFrom(i);
   }
@@ -1007,15 +1054,20 @@ function seekToSentence(i){
 $("seek").addEventListener("input",e=>{
   if(!cur||effectiveMode()!=="mp3"||!audio.duration)return;
   audio.currentTime=audio.duration*(+e.target.value)/1000;
+  const si=sentenceAtTime(audio.currentTime);
+  if(si!=null&&si!==curSent){curSent=si;highlight(true);saveProgress()}
 });
 
 /* MP3 시간 → 문장 추정 */
 audio.addEventListener("timeupdate",()=>{
   if(!cur||effectiveMode()!=="mp3"||!audio.duration)return;
-  const pos=audio.currentTime/audio.duration*cur.totalChars;
-  let i=curSent;
-  while(i<cur.sentences.length-1&&cur.cum[i+1]<=pos)i++;
-  while(i>0&&cur.cum[i]>pos)i--;
+  let i=sentenceAtTime(audio.currentTime);
+  if(i==null){
+    const pos=audio.currentTime/audio.duration*cur.totalChars;
+    i=curSent;
+    while(i<cur.sentences.length-1&&cur.cum[i+1]<=pos)i++;
+    while(i>0&&cur.cum[i]>pos)i--;
+  }
   if(i!==curSent){curSent=i;highlight(true);saveProgress()}
   updatePlayerUI();
 });
