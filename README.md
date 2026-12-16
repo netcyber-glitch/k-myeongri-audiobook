@@ -1,6 +1,6 @@
 # K명리 Audio Book
 
-현재 버전: v1.0.2 (변경 기록은 CHANGELOG.md)
+현재 버전: v1.0.3 (변경 기록은 CHANGELOG.md)
 
 > 정식 공개본(Phonon 음성합성 포함)은 Muse 공개 링크에서 들을 수 있습니다:
 > https://muse.ai/s/wangcobo-sajuhag-ibmunpyeon-deudgi-wi6xix0ol6xumxo/7ZMZ4cfo-cPtxOaglcPjM1_toiprsK_mGQdVBh8adTk
