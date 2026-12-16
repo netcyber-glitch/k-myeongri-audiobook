@@ -22,4 +22,7 @@
 - Phonon 음성합성은 비상업용(CC BY-NC 4.0) 모델이라 GitHub 버전에는 포함하지
   않았습니다.
 
+제작: 몽유 (GitHub @netcyber-glitch, https://kmyeongri.com)
 문의: netcyber@gmail.com
+
+코드를 가져다 쓰실 때는 저작권 표시와 함께 제작자 계정(@netcyber-glitch)을 남겨 주세요.
