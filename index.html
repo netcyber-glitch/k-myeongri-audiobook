@@ -274,7 +274,17 @@ details.setsec summary::after{content:" ▾";color:var(--muted)}
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="bigbtn" id="myAddBtn">추가하기</button>
         <button class="bigbtn" id="myFileBtn" style="background:var(--accent2)">파일 불러오기</button>
-        <input type="file" id="myFile" accept=".txt,text/plain" style="display:none">
+        <button class="bigbtn" id="driveBtn" style="background:var(--su)">구글 드라이브에서 불러오기</button>
+        <input type="file" id="myFile" accept=".txt,.md,.markdown,.html,.htm,.epub,text/plain,text/html,application/epub+zip" style="display:none">
+      </div>
+      <div id="driveBox" style="display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+        <div class="lab" style="font-weight:600">구글 드라이브에서 불러오기</div>
+        <div class="muted" style="margin:4px 0 10px">파일 고르기 화면에서 드라이브 앱을 골라 txt·마크다운·HTML·EPUB 파일을 선택하거나, 링크 공유가 켜진 드라이브 파일·구글 문서 링크를 붙여넣으세요. 불러온 글은 정제해서 이 기기에만 저장돼요. 드라이브 계정에 로그인해 비공개 파일을 직접 고르는 흐름은 없어요.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="bigbtn" id="driveFileBtn" style="background:var(--su)">드라이브 파일 고르기</button>
+        </div>
+        <input type="text" id="driveLink" placeholder="드라이브 파일 또는 구글 문서 링크 붙여넣기">
+        <button class="bigbtn" id="driveLinkBtn" style="background:var(--accent2)">링크에서 가져오기</button>
       </div>
       <div class="muted" style="margin-top:10px">추가한 텍스트는 이 기기에만 저장되고 서버로 보내지 않아요.</div>
     </div>
@@ -341,6 +351,10 @@ details.setsec summary::after{content:" ▾";color:var(--muted)}
       <div class="setrow">
         <div><div class="lab">목소리 미리듣기</div><div class="desc">1챕터 앞부분을 들려줘요</div></div>
         <div class="seg"><button type="button" data-preview="male">▶ 남성</button><button type="button" data-preview="female">▶ 여성</button></div>
+      </div>
+      <div class="setrow">
+        <div><div class="lab">학습 독음</div><div class="desc">甲木은 천간 갑목, 辛金은 천간의 신금, 申金은 지지의 신금으로 구분해 읽어요. 미리 녹음된 MP3는 그대로예요</div></div>
+        <button type="button" class="switch" id="learnToggle" aria-label="학습 독음"></button>
       </div>
       <div class="setrow">
         <div><div class="lab">수면 타이머</div><div class="desc" id="sleepDesc">정해진 시간 뒤에 멈춰요</div></div>
@@ -411,6 +425,7 @@ let settingsOpen=false;
 let mode=store.get("mode","mp3");
 let voice=store.get("voice","male");   // male: 남성 부드러운, female: 여성 따뜻한
 let refineOn=store.get("refine",true);
+let learnOn=store.get("learn",true);
 let rate=store.get("rate",1);
 let fontSize=store.get("fontSize",17);
 let wakeOn=store.get("wake",false);
@@ -521,6 +536,7 @@ function syncSettings(){
   if(!("wakeLock" in navigator))$("wakeToggle2").disabled=true;
   $("autoNextBtn").classList.toggle("sel",autoNext);
   $("autoNextToggle").classList.toggle("on",autoNext);
+  $("learnToggle").classList.toggle("on",learnOn);
   $("sleepSel").value=String(sleepMin);$("sleepSel2").value=String(sleepMin);
   $("rateBtn").textContent=rate.toFixed(1)+"배";
   document.querySelectorAll("[data-theme]").forEach(b=>b.classList.toggle("sel",b.dataset.theme===theme));
@@ -574,6 +590,12 @@ function setVoice(v){
   }
   toast(v==="female"?"여성 따뜻한 목소리로 바꿨어요":"남성 부드러운 목소리로 바꿨어요");
 }
+$("learnToggle").onclick=()=>{
+  learnOn=!learnOn;store.set("learn",learnOn);syncSettings();
+  toast(learnOn?"학습 독음을 켰어요":"학습 독음을 껐어요");
+  if(playing&&effectiveMode()==="tts")speakFrom(curSent);
+  updateRefinePreview();
+};
 $("modeMp3").onclick=()=>setMode("mp3");
 $("modeTts").onclick=()=>setMode("tts");
 $("fsMinus").onclick=()=>{fontSize=Math.max(14,fontSize-1);store.set("fontSize",fontSize);syncSettings()};
@@ -769,6 +791,78 @@ const HANJA_READ=(()=>{const pairs=
 "捷첩徑경昌창堂당將장孤고寡과宿숙紅홍鸞란元원怨원嗔진方방半반暗암爭쟁妬투爐노劍검鋒봉澗간城성白백蠟랍楊양柳류泉천溪계屋옥沙사桑상柘자";
 const m={};for(let i=0;i+1<pairs.length;i+=2)m[pairs[i]]=pairs[i+1];return m})();
 function hanjaRead(s){return [...s].map(c=>HANJA_READ[c]||"").join("")}
+/* ---------- 학습 독음 ---------- */
+const STEM_OHAENG={"甲":"갑목","乙":"을목","丙":"병화","丁":"정화","戊":"무토","己":"기토","庚":"경금","辛":"신금","壬":"임수","癸":"계수"};
+const BRANCH_OHAENG={"子":"자수","丑":"축토","寅":"인목","卯":"묘목","辰":"진토","巳":"사화","午":"오화","未":"미토","申":"신금","酉":"유금","戌":"술토","亥":"해수"};
+const LEARN_MAP={
+ "甲木":"천간 갑목","乙木":"천간 을목","丙火":"천간 병화","丁火":"천간 정화","戊土":"천간 무토",
+ "己土":"천간 기토","庚金":"천간 경금","辛金":"천간의 신금","壬水":"천간 임수","癸水":"천간 계수",
+ "子水":"지지 자수","丑土":"지지 축토","寅木":"지지 인목","卯木":"지지 묘목","辰土":"지지 진토",
+ "巳火":"지지 사화","午火":"지지 오화","未土":"지지 미토","申金":"지지의 신금","酉金":"지지 유금",
+ "戌土":"지지 술토","亥水":"지지 해수",
+ "年干":"연주 천간","月干":"월주 천간","日干":"일주 천간","時干":"시주 천간",
+ "年支":"연주 지지","月支":"월주 지지","日支":"일주 지지","時支":"시주 지지"
+};
+/* 한자 연속 문자열 하나의 학습 독음. 해당 없으면 null */
+function learningReading(seq){
+  if(LEARN_MAP[seq])return LEARN_MAP[seq];
+  const chars=[...seq];
+  if(chars.length>=3&&chars.every(c=>STEM_OHAENG[c]))
+    return chars.map(c=>STEM_OHAENG[c]).join(", ");
+  if(chars.length>=3&&chars.every(c=>BRANCH_OHAENG[c]))
+    return chars.map(c=>BRANCH_OHAENG[c]).join(", ");
+  if(seq==="辛")return "천간의 신";
+  if(seq==="申")return "지지의 신";
+  /* 庚金辛金처럼 학습 용어가 이어진 경우 부분별로 풀어요 */
+  if(Object.keys(LEARN_MAP).some(k=>seq.includes(k))){
+    let out="",i=0;
+    while(i<chars.length){
+      const pair=chars.slice(i,i+2).join("");
+      if(LEARN_MAP[pair]){out+=(out?" ":"")+LEARN_MAP[pair];i+=2}
+      else{out+=HANJA_READ[chars[i]]||"";i++}
+    }
+    return out||null;
+  }
+  return null;
+}
+/* 한자가 든 원문 문자열에 학습 독음을 적용 (내 텍스트 정제용) */
+function applyLearningRaw(s){
+  if(!learnOn)return s;
+  /* 辛金[신금]·申金(신금) 같은 병기 중복 제거 */
+  s=s.replace(/([一-鿿]+)[\[(]([가-힣]+)[\])]/g,(m,han,read)=>{
+    const learn=learningReading(han);
+    if(learn&&(read===hanjaRead(han)))return learn;
+    return m;
+  });
+  return s.replace(/[一-鿿]+/g,seq=>learningReading(seq)||seq);
+}
+/* 표시용 원문의 한자를 근거로 낭독용 문장의 일반 독음을 학습 독음으로 교체 (챕터 음성용) */
+function learningSpeech(disp,speech){
+  if(!learnOn||!disp)return speech;
+  let out=speech,cursor=0;
+  const seqs=disp.match(/[一-鿿]+/g)||[];
+  for(const seq of seqs){
+    const learn=learningReading(seq);
+    if(!learn)continue;
+    const generic=hanjaRead(seq);
+    if(!generic||generic===learn)continue;
+    const idx=out.indexOf(generic,cursor);
+    if(idx<0)continue;
+    out=out.slice(0,idx)+learn+out.slice(idx+generic.length);
+    cursor=idx+learn.length;
+    /* 교체 뒤 조사 받침 맞춤 (신금를 → 신금을) */
+    const josa=out[cursor];
+    if(josa&&"을를은는이가과와".includes(josa)){
+      const last=learn[learn.length-1];
+      const batchim=(last.charCodeAt(0)-0xAC00)%28!==0;
+      const pair={"을":"를","를":"을","은":"는","는":"은","이":"가","가":"이","과":"와","와":"과"};
+      if(batchim!=="을은이가과".includes(josa))
+        out=out.slice(0,cursor)+pair[josa]+out.slice(cursor+1);
+    }
+  }
+  return out;
+}
+
 /* 텍스트 정제: 표시용/낭독용 문장 쌍과 바뀐 곳 수를 돌려줘요 */
 function refineText(text){
   let changes=0;
@@ -807,7 +901,7 @@ function refineText(text){
       disp=disp.replace(/\s+([,.?!…])/g,"$1");
       if(/[가-힣"')\]]$/.test(disp))disp+=".";
       if(disp!==before)changes++;
-      let speech=disp;
+      let speech=applyLearningRaw(disp);
       speech=rep(speech,/([가-힣]+)\(([一-鿿]+)\)/g,(m,word,han)=>{
         const read=hanjaRead(han);
         if(!read)return word;
@@ -861,9 +955,11 @@ function updateRefinePreview(){
   if(!refineOn||!text.trim()){box.classList.remove("on");box.innerHTML="";return}
   const r=refineText(text);
   const snip=r.sentences.slice(0,2).map(s=>s[0]).join(" ");
+  const speechSnip=r.sentences.slice(0,2).map(s=>s[1]).join(" ");
   box.innerHTML="정제 미리보기: "+r.before.toLocaleString()+"자 → "+r.after.toLocaleString()
     +"자 · 바뀐 곳 "+r.changes.toLocaleString()+"곳 · "+r.sentences.length+"문장"
-    +'<div class="snip">'+esc(snip.slice(0,160))+(snip.length>160?"…":"")+"</div>";
+    +'<div class="snip">'+esc(snip.slice(0,160))+(snip.length>160?"…":"")+"</div>"
+    +(speechSnip&&speechSnip!==snip?'<div class="snip">낭독: '+esc(speechSnip.slice(0,160))+(speechSnip.length>160?"…":"")+"</div>":"");
   box.classList.add("on");
 }
 $("refineToggle").onclick=()=>{
@@ -886,19 +982,103 @@ function addMyText(title,text){
 }
 $("myAddBtn").onclick=()=>addMyText($("myTitle").value.trim(),$("myText").value);
 $("myFileBtn").onclick=()=>$("myFile").click();
-$("myFile").addEventListener("change",e=>{
+$("driveBtn").onclick=()=>{
+  const box=$("driveBox");
+  box.style.display=box.style.display==="none"?"block":"none";
+};
+$("driveFileBtn").onclick=()=>$("myFile").click();
+
+/* ---------- 파일·드라이브 불러오기 ---------- */
+function decodeText(buf){
+  let s=new TextDecoder("utf-8").decode(buf);
+  if((s.match(/\uFFFD/g)||[]).length>3){
+    try{s=new TextDecoder("euc-kr").decode(buf)}catch(e){}
+  }
+  return s;
+}
+function htmlToText(html){
+  const doc=new DOMParser().parseFromString(html,"text/html");
+  doc.querySelectorAll("script,style,nav,header,footer").forEach(el=>el.remove());
+  const blocks=[...doc.querySelectorAll("h1,h2,h3,h4,p,li,blockquote")]
+    .map(el=>el.textContent.trim()).filter(Boolean);
+  return blocks.length?blocks.join("\n\n"):(doc.body?doc.body.textContent.trim():"");
+}
+function loadJSZip(){
+  if(window.JSZip)return Promise.resolve(window.JSZip);
+  return new Promise((resolve,reject)=>{
+    const sc=document.createElement("script");
+    sc.src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+    sc.onload=()=>window.JSZip?resolve(window.JSZip):reject(new Error("JSZip"));
+    sc.onerror=()=>reject(new Error("JSZip load"));
+    document.head.appendChild(sc);
+  });
+}
+async function epubToText(buf){
+  const JSZip=await loadJSZip();
+  const zip=await JSZip.loadAsync(buf);
+  const names=Object.keys(zip.files)
+    .filter(n=>/\.(x?html?|xml)$/i.test(n)&&!/toc|nav/i.test(n)).sort();
+  const parts=[];
+  for(const n of names){
+    const html=await zip.files[n].async("string");
+    const txt=htmlToText(html);
+    if(txt)parts.push(txt);
+  }
+  return parts.join("\n\n");
+}
+async function fileToText(name,buf){
+  const lower=(name||"").toLowerCase();
+  if(lower.endsWith(".epub"))return epubToText(buf);
+  const text=decodeText(buf);
+  if(lower.endsWith(".html")||lower.endsWith(".htm")||/^\s*<!doctype html|^\s*<html/i.test(text))
+    return htmlToText(text);
+  return text;
+}
+function fillMyText(title,text){
+  if(!text||!text.trim()){toast("본문을 찾지 못했어요");return}
+  $("myTitle").value=(title||"제목 없음").replace(/\.(txt|md|markdown|html?|epub)$/i,"");
+  $("myText").value=text;
+  updateRefinePreview();
+  toast("불러왔어요. 확인 후 추가하세요");
+  $("myText").scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("myFile").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";
   if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{
-    $("myTitle").value=f.name.replace(/\.txt$/i,"");
-    $("myText").value=String(r.result||"");
-    updateRefinePreview();
-    toast("불러왔어요. 확인 후 추가하세요");
-  };
-  r.onerror=()=>toast("파일을 읽지 못했어요");
-  r.readAsText(f);
+  try{
+    const buf=await f.arrayBuffer();
+    fillMyText(f.name,await fileToText(f.name,buf));
+  }catch(err){toast("파일을 읽지 못했어요. txt 파일로 다시 시도해 주세요")}
 });
+/* 드라이브 링크: 링크 공유가 켜진 파일·구글 문서만 가져올 수 있어요 */
+function driveDownloadUrl(link){
+  let m=link.match(/docs\.google\.com\/document\/d\/([\w-]+)/);
+  if(m)return{url:"https://docs.google.com/document/d/"+m[1]+"/export?format=txt",name:"구글 문서.txt"};
+  m=link.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||link.match(/[?&]id=([\w-]+)/);
+  if(m)return{url:"https://drive.google.com/uc?export=download&id="+m[1],name:"드라이브 파일.txt"};
+  return null;
+}
+$("driveLinkBtn").onclick=async()=>{
+  const link=$("driveLink").value.trim();
+  if(!link){toast("드라이브 링크를 붙여넣어 주세요");return}
+  if(/drive\.google\.com\/drive\/folders/.test(link)){
+    toast("폴더 링크는 안 돼요. 파일 링크를 붙여넣어 주세요");return;
+  }
+  const target=driveDownloadUrl(link);
+  if(!target){toast("드라이브 파일 링크를 알아보지 못했어요");return}
+  toast("드라이브에서 가져오는 중이에요");
+  try{
+    const r=await fetch(target.url);
+    if(!r.ok)throw new Error(r.status);
+    const buf=await r.arrayBuffer();
+    const type=(r.headers.get("content-type")||"").toLowerCase();
+    const name=type.includes("epub")?"드라이브 파일.epub":
+      type.includes("html")?"드라이브 파일.html":target.name;
+    fillMyText(name,await fileToText(name,buf));
+  }catch(err){
+    toast("링크에서 가져오지 못했어요. 링크 공유를 켰는지 확인하거나 파일 고르기로 불러와 주세요");
+  }
+};
 
 /* ---------- 열기 / 본문 ---------- */
 function openItem(kind,id,autoplay){
@@ -1092,7 +1272,7 @@ function speakFrom(i){
   if(!("speechSynthesis" in window)){toast("이 기기는 브라우저 음성을 지원하지 않아요");playing=false;updatePlayerUI();return}
   speechSynthesis.cancel();clearTimeout(ttsTimer);
   curSent=i;highlight(true);saveProgress();updatePlayerUI();
-  const text=cur.sentences[i][1]||cur.sentences[i][0];
+  const text=learningSpeech(cur.sentences[i][0],cur.sentences[i][1]||cur.sentences[i][0]);
   const u=new SpeechSynthesisUtterance(text);
   u.lang="ko-KR";u.rate=rate;
   const voices=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith("ko"));
