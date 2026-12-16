@@ -726,7 +726,7 @@ const HANJA_READ=(()=>{const pairs=
 "山산川천江강河하湖호海해星성雲운雨우雪설風풍雷뢰電전草초葉엽根근枝지果과實실鳥조魚어獸수龍룡虎호牛우豕시犬견"+
 "頭두面면目목耳이鼻비口구手수足족肝간肺폐腎신脾비胃위骨골血혈肉육皮피毛모髮발"+
 "一일二이三삼七칠九구百백千천萬만億억來래去거出출入입開개閉폐始시終종起기落락升승降강進진退퇴動동靜정變변成성敗패勝승負부失실"+
-"昌창堂당將장孤고寡과宿숙紅홍鸞란元원怨원嗔진方방半반暗암爭쟁妬투爐노劍검鋒봉澗간城성白백蠟랍楊양柳류泉천溪계屋옥沙사桑상柘자";
+"捷첩徑경昌창堂당將장孤고寡과宿숙紅홍鸞란元원怨원嗔진方방半반暗암爭쟁妬투爐노劍검鋒봉澗간城성白백蠟랍楊양柳류泉천溪계屋옥沙사桑상柘자";
 const m={};for(let i=0;i+1<pairs.length;i+=2)m[pairs[i]]=pairs[i+1];return m})();
 function hanjaRead(s){return [...s].map(c=>HANJA_READ[c]||"").join("")}
 /* 텍스트 정제: 표시용/낭독용 문장 쌍과 바뀐 곳 수를 돌려줘요 */
@@ -776,6 +776,12 @@ function refineText(text){
       });
       speech=speech.replace(/\(([^)]*)\)/g," $1 ");
       speech=rep(speech,/[一-鿿]/g,c=>HANJA_READ[c]||"");
+      speech=speech.replace(/([가-힣])(을|를|은|는|이|가|과|와)(?=[\s,.!?…]|$)/g,(m,last,josa)=>{
+        const batchim=(last.charCodeAt(0)-0xAC00)%28!==0;
+        const pair={"을":"를","를":"을","은":"는","는":"은","이":"가","가":"이","과":"와","와":"과"};
+        const needBatchim="을은이가과".includes(josa);
+        return last+(batchim===needBatchim?josa:pair[josa]);
+      });
       speech=speech.replace(/[=~^_<>|\\]/g," ").replace(/\s+/g," ").trim();
       if(speech&&!/[.!?…]$/.test(speech))speech+=".";
       sentences.push([disp,speech||disp]);
