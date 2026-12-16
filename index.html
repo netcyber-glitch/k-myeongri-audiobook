@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>K-Myeongri Audiobook — 왕초보 사주학 입문편</title>
+<meta name="description" content="낭월 왕초보 사주학 입문편을 챕터별 MP3와 브라우저 음성으로 듣는 오디오북">
+<style>
+:root{
+  --bg:#f4efe6; --card:#fffdf7; --ink:#2b2418; --muted:#8a7d63; --line:#e5dbc4;
+  --accent:#8a5a2b; --accent2:#b57f45; --shadow:0 10px 28px rgba(84,60,25,.16);
+  --mok:#2e7d6b; --hwa:#c0453a; --to:#c99a2e; --geum:#9aa3ab; --su:#33507e;
+  --fs:17px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171410;--card:#221d16;--ink:#f0e7d5;--muted:#a89a7d;--line:#3a3226;--accent:#d9a45f;--accent2:#b57f45;--shadow:0 10px 28px rgba(0,0,0,.45)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:var(--fs);line-height:1.65}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:10px 14px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .htitle{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--card);box-shadow:0 3px 10px rgba(84,60,25,.12);font-size:19px;flex:none}
+.iconbtn:active{transform:translateY(1px)}
+main{max-width:720px;margin:0 auto;padding:16px 14px 150px}
+.view{display:none}
+.view.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* 표지 2.5D */
+.coverwrap{perspective:900px;margin:10px 4px 22px}
+.cover{position:relative;border-radius:18px;padding:34px 26px 30px;color:#fdf6e3;background:linear-gradient(145deg,#4a3421,#2e2013 60%,#1f150c);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.18);transform:rotateX(4deg) rotateY(-3deg);overflow:hidden}
+.cover::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.10) 45%,transparent 60%)}
+.cover::after{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.08),rgba(0,0,0,.25))}
+.covershadow{height:18px;margin:2px 18px 0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(60,40,15,.35),transparent 70%)}
+.cover .ohaeng{display:flex;gap:6px;margin-bottom:16px}
+.cover .ohaeng span{width:26px;height:6px;border-radius:3px}
+.cover h1{margin:0;font-size:30px;letter-spacing:.2px;line-height:1.25}
+.cover .sub{margin-top:8px;font-size:16px;opacity:.92}
+.cover .meta{margin-top:20px;font-size:13px;opacity:.75}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 6px 18px rgba(84,60,25,.08);margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:17px}
+.muted{color:var(--muted);font-size:14px}
+.bigbtn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border-radius:999px;padding:11px 22px;font-weight:700;box-shadow:0 6px 16px rgba(138,90,43,.35)}
+.bigbtn:active{transform:translateY(1px)}
+.menurow{display:flex;gap:12px}
+.menurow .card{flex:1;text-align:left;cursor:pointer}
+.menurow .card:active{transform:translateY(1px)}
+.menurow .big{font-size:26px}
+.progressbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}
+.progressbar i{display:block;height:100%;background:var(--accent2);border-radius:3px}
+
+.grouptitle{display:flex;align-items:center;gap:8px;margin:22px 2px 10px;font-weight:800;font-size:15px}
+.grouptitle .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.chap{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gc,#ccc);border-radius:14px;padding:13px 14px;margin-bottom:9px;box-shadow:0 4px 12px rgba(84,60,25,.06);cursor:pointer}
+.chap:active{transform:translateY(1px)}
+.chap .no{font-weight:800;color:var(--muted);width:30px;flex:none;text-align:center}
+.chap .tt{flex:1;min-width:0}
+.chap .tt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chap .tt .progressbar{margin-top:6px}
+.badge{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted);flex:none}
+.dlbtn{flex:none;width:38px;height:38px;border-radius:11px;background:var(--bg);display:grid;place-items:center;font-size:17px;text-decoration:none;color:var(--ink)}
+
+#readerBody p{margin:0 0 4px}
+#readerBody .sent{border-radius:6px;padding:1px 2px;cursor:pointer}
+#readerBody .sent.cur{background:color-mix(in srgb,var(--accent2) 32%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent2) 32%,transparent)}
+.readertitle{font-size:22px;font-weight:800;margin:4px 0 4px}
+
+/* 플레이어 */
+.player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(680px,calc(100% - 20px));background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 16px 40px rgba(60,40,15,.28);padding:12px 16px 14px;z-index:40;display:none}
+.player.on{display:block}
+.player .ptitle{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.player .ptime{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.player input[type=range]{width:100%;accent-color:var(--accent)}
+.pcontrols{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:2px}
+.pcontrols button{font-size:22px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
+.playbtn{width:62px!important;height:62px!important;background:var(--accent);color:#fff;font-size:26px!important;box-shadow:0 8px 20px rgba(138,90,43,.4)}
+.pmode{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.pmode button{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 13px;color:var(--muted)}
+.pmode button.sel{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(680px,calc(100% - 20px));background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 34px rgba(60,40,15,.26);padding:10px 14px;z-index:40;display:none;align-items:center;gap:12px;cursor:pointer}
+.mini.on{display:flex}
+.mini .mt{flex:1;min-width:0}
+.mini .mt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.mini .playbtn{width:48px!important;height:48px!important;font-size:20px!important;flex:none}
+
+/* 설정 팝업 */
+.overlay{position:fixed;inset:0;background:rgba(20,14,6,.45);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.overlay.on{display:flex}
+.sheet{background:var(--card);width:min(560px,100%);border-radius:22px 22px 0 0;padding:20px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.3);animation:up .2s ease;max-height:86vh;overflow:auto}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{margin:0 0 14px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.setrow .lab{font-weight:600}
+.setrow .desc{font-size:13px;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.seg button{padding:7px 14px;font-size:14px;color:var(--muted)}
+.seg button.sel{background:var(--accent);color:#fff;font-weight:700}
+.switch{width:52px;height:30px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:.15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:.15s}
+.switch.on{background:var(--accent)}
+.switch.on::after{left:25px}
+.switch:disabled{opacity:.4}
+.stepper{display:flex;align-items:center;gap:10px;flex:none}
+.stepper button{width:36px;height:36px;border-radius:11px;background:var(--bg);font-size:18px}
+.stepper b{min-width:52px;text-align:center}
+
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:11px 12px;font:inherit;margin-bottom:10px}
+textarea{min-height:130px;resize:vertical}
+.myitem{display:flex;align-items:center;gap:10px}
+.myitem .tt{flex:1;min-width:0}
+.myitem .tt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.delbtn{color:#c0453a;flex:none;padding:8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;background:#2b2418;color:#fdf6e3;border-radius:999px;padding:9px 18px;font-size:14px;z-index:60;display:none;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.toast.on{display:block}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 30px}
+</style>
+</head>
+<body>
+<header>
+  <button class="iconbtn" id="backBtn" aria-label="뒤로" style="visibility:hidden">←</button>
+  <div class="htitle" id="headerTitle">K-Myeongri Audiobook</div>
+  <button class="iconbtn" id="settingsBtn" aria-label="설정">⚙</button>
+</header>
+
+<main>
+  <!-- 홈 -->
+  <section class="view" id="view-home">
+    <div class="coverwrap">
+      <div class="cover">
+        <div class="ohaeng"><span style="background:var(--mok)"></span><span style="background:var(--hwa)"></span><span style="background:var(--to)"></span><span style="background:var(--geum)"></span><span style="background:var(--su)"></span></div>
+        <h1>K-Myeongri<br>Audiobook</h1>
+        <div class="sub">왕초보 사주학 입문편 · 낭월</div>
+        <div class="meta" id="coverMeta">챕터 불러오는 중…</div>
+      </div>
+      <div class="covershadow"></div>
+    </div>
+    <div class="card" id="resumeCard" style="display:none">
+      <h2>이어듣기</h2>
+      <div class="muted" id="resumeInfo"></div>
+      <div class="progressbar"><i id="resumeBar"></i></div>
+      <p style="margin:14px 0 2px"><button class="bigbtn" id="resumeBtn">▶ 이어서 듣기</button></p>
+    </div>
+    <div class="menurow">
+      <button class="card" id="goChapters"><div class="big">📚</div><h2>챕터 목록</h2><div class="muted">이야기 · 천간 · 지지 · 육친</div></button>
+      <button class="card" id="goMy"><div class="big">✍️</div><h2>내 텍스트</h2><div class="muted">내 글을 넣어 듣기</div></button>
+    </div>
+    <div class="card">
+      <h2>듣는 방법</h2>
+      <div class="muted">챕터 MP3로 바로 듣거나, 브라우저 음성으로 문장 단위로 들을 수 있어요. 챕터 MP3를 내려받으면 폰 기본 플레이어로 화면을 꺼도 들을 수 있어요. 이어듣기 위치와 내 텍스트는 이 기기에만 저장돼요.</div>
+    </div>
+  </section>
+
+  <!-- 챕터 목록 -->
+  <section class="view" id="view-chapters">
+    <div id="chapterList"></div>
+  </section>
+
+  <!-- 듣기 -->
+  <section class="view" id="view-reader">
+    <div class="readertitle" id="readerTitle"></div>
+    <div class="muted" id="readerMeta" style="margin-bottom:14px"></div>
+    <div id="readerBody"></div>
+  </section>
+
+  <!-- 내 텍스트 -->
+  <section class="view" id="view-my">
+    <div class="card">
+      <h2>텍스트 추가</h2>
+      <input type="text" id="myTitle" placeholder="제목">
+      <textarea id="myText" placeholder="읽어 줄 본문을 붙여넣으세요"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="bigbtn" id="myAddBtn">추가하기</button>
+        <button class="bigbtn" id="myFileBtn" style="background:var(--accent2)">파일 불러오기</button>
+        <input type="file" id="myFile" accept=".txt,text/plain" style="display:none">
+      </div>
+      <div class="muted" style="margin-top:10px">추가한 텍스트는 이 기기에만 저장되고 서버로 보내지 않아요.</div>
+    </div>
+    <div id="myList"></div>
+  </section>
+</main>
+<footer>낭월 《왕초보 사주학》 입문편 · K-Myeongri Audiobook</footer>
+
+<!-- 플레이어 -->
+<div class="player" id="player">
+  <div class="ptitle" id="playerTitle"></div>
+  <input type="range" id="seek" min="0" max="1000" value="0">
+  <div class="ptime"><span id="timeCur">0:00</span><span id="sentInfo"></span><span id="timeDur">0:00</span></div>
+  <div class="pcontrols">
+    <button id="prevBtn" aria-label="이전 문장">⏮</button>
+    <button class="playbtn" id="playBtn" aria-label="재생">▶</button>
+    <button id="nextBtn" aria-label="다음 문장">⏭</button>
+  </div>
+  <div class="pmode">
+    <button id="modeMp3">MP3</button>
+    <button id="modeTts">브라우저 음성</button>
+    <button id="dlBtn">⬇ MP3 받기</button>
+  </div>
+</div>
+
+<!-- 미니 플레이어 -->
+<div class="mini" id="mini">
+  <div class="mt"><b id="miniTitle"></b><div class="progressbar"><i id="miniBar"></i></div></div>
+  <button class="playbtn" id="miniPlay" aria-label="재생">▶</button>
+</div>
+
+<!-- 설정 팝업 -->
+<div class="overlay" id="settingsOverlay">
+  <div class="sheet">
+    <h2>설정 <button class="iconbtn" id="settingsClose" aria-label="닫기">✕</button></h2>
+    <div class="setrow">
+      <div><div class="lab">듣는 방식</div><div class="desc">챕터 MP3 또는 브라우저 음성</div></div>
+      <div class="seg"><button id="setModeMp3">MP3</button><button id="setModeTts">음성</button></div>
+    </div>
+    <div class="setrow">
+      <div><div class="lab">화면 켜짐 유지</div><div class="desc" id="wakeDesc">재생 중에 화면이 꺼지지 않아요</div></div>
+      <button class="switch" id="wakeToggle" aria-label="화면 켜짐 유지"></button>
+    </div>
+    <div class="setrow">
+      <div><div class="lab">글자 크기</div></div>
+      <div class="stepper"><button id="fsMinus">−</button><b id="fsVal"></b><button id="fsPlus">+</button></div>
+    </div>
+    <div class="setrow">
+      <div><div class="lab">재생 속도</div></div>
+      <div class="stepper"><button id="rateMinus">−</button><b id="rateVal"></b><button id="ratePlus">+</button></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={
+  get(k,d){try{const v=localStorage.getItem("kma_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("kma_"+k,JSON.stringify(v))}catch(e){}}
+};
+const GROUPS=[
+  {name:"첫 이야기들",from:1,to:7,color:"var(--mok)"},
+  {name:"천간",from:8,to:18,color:"var(--hwa)"},
+  {name:"지지",from:19,to:31,color:"var(--su)"},
+  {name:"육친",from:32,to:41,color:"var(--to)"}
+];
+let DATA=null;
+let view="home";
+let settingsOpen=false;
+let mode=store.get("mode","mp3");
+let rate=store.get("rate",1);
+let fontSize=store.get("fontSize",17);
+let wakeOn=store.get("wake",false);
+let cur=null;           // {kind:'chapter'|'my', id, title, sentences:[[표시,낭독]...], cum:[], totalChars}
+let curSent=0;
+let playing=false;
+let ttsTimer=null;
+const audio=$("audio");
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)}
+function fmt(s){if(!isFinite(s)||s<0)s=0;s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* ---------- 내비게이션 (history 스택) ---------- */
+function show(v,push){
+  view=v;
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("on"));
+  $("view-"+v).classList.add("on");
+  $("backBtn").style.visibility=(v==="home")?"hidden":"visible";
+  $("headerTitle").textContent=
+    v==="chapters"?"챕터 목록":v==="my"?"내 텍스트":
+    v==="reader"&&cur?cur.title:"K-Myeongri Audiobook";
+  if(v==="home")renderResume();
+  if(v==="chapters")renderChapters();
+  if(v==="my")renderMy();
+  updatePlayerUI();
+  window.scrollTo(0,0);
+  if(push!==false)history.pushState({view:v,settings:false},"");
+}
+$("backBtn").onclick=()=>history.back();
+window.addEventListener("popstate",e=>{
+  const st=e.state||{view:"home",settings:false};
+  if(settingsOpen&&!st.settings){closeSettings(false);return}
+  if(st.settings&&!settingsOpen){openSettings(false);return}
+  show(st.view||"home",false);
+});
+$("goChapters").onclick=()=>show("chapters");
+$("goMy").onclick=()=>show("my");
+
+/* ---------- 설정 팝업 ---------- */
+function openSettings(push){
+  settingsOpen=true;$("settingsOverlay").classList.add("on");syncSettings();
+  if(push!==false)history.pushState({view:view,settings:true},"");
+}
+function closeSettings(back){
+  settingsOpen=false;$("settingsOverlay").classList.remove("on");
+  if(back!==false)history.back();
+}
+$("settingsBtn").onclick=()=>openSettings();
+$("settingsClose").onclick=()=>closeSettings();
+$("settingsOverlay").addEventListener("click",e=>{if(e.target.id==="settingsOverlay")closeSettings()});
+function syncSettings(){
+  $("setModeMp3").classList.toggle("sel",mode==="mp3");
+  $("setModeTts").classList.toggle("sel",mode==="tts");
+  $("wakeToggle").classList.toggle("on",wakeOn);
+  if(!("wakeLock" in navigator)){$("wakeToggle").disabled=true;$("wakeDesc").textContent="이 기기에서는 지원하지 않아요"}
+  $("fsVal").textContent=fontSize+"px";
+  $("rateVal").textContent=rate.toFixed(2).replace(/0$/,"")+"배";
+  document.documentElement.style.setProperty("--fs",fontSize+"px");
+}
+function setMode(m){
+  mode=m;store.set("mode",m);syncSettings();updatePlayerUI();
+  if(cur&&playing){stopPlayback();startPlayback()}
+}
+$("setModeMp3").onclick=()=>setMode("mp3");
+$("setModeTts").onclick=()=>setMode("tts");
+$("modeMp3").onclick=()=>setMode("mp3");
+$("modeTts").onclick=()=>setMode("tts");
+$("fsMinus").onclick=()=>{fontSize=Math.max(14,fontSize-1);store.set("fontSize",fontSize);syncSettings()};
+$("fsPlus").onclick=()=>{fontSize=Math.min(24,fontSize+1);store.set("fontSize",fontSize);syncSettings()};
+$("rateMinus").onclick=()=>setRate(Math.max(0.6,+(rate-0.1).toFixed(2)));
+$("ratePlus").onclick=()=>setRate(Math.min(2,+(rate+0.1).toFixed(2)));
+function setRate(r){rate=r;store.set("rate",r);audio.playbackRate=r;syncSettings()}
+$("wakeToggle").onclick=()=>{wakeOn=!wakeOn;store.set("wake",wakeOn);syncSettings();applyWake()};
+
+/* ---------- Wake Lock ---------- */
+let wakeLock=null;
+async function applyWake(){
+  try{
+    if(wakeOn&&playing&&"wakeLock" in navigator&&!wakeLock){
+      wakeLock=await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release",()=>{wakeLock=null});
+    }else if((!wakeOn||!playing)&&wakeLock){await wakeLock.release();wakeLock=null}
+  }catch(e){wakeLock=null}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")applyWake()});
+
+/* ---------- 진행 저장 ---------- */
+function saveProgress(){
+  if(!cur)return;
+  const all=store.get("progress",{});
+  const ratio=cur.totalChars?cur.cum[curSent]/cur.totalChars:0;
+  all[cur.kind+":"+cur.id]={sent:curSent,time:audio.currentTime||0,ratio:ratio,ts:Date.now()};
+  store.set("progress",all);
+  store.set("last",{kind:cur.kind,id:cur.id});
+}
+function getProgress(kind,id){return store.get("progress",{})[kind+":"+id]||null}
+
+/* ---------- 홈 이어듣기 ---------- */
+function renderResume(){
+  const last=store.get("last",null);
+  const card=$("resumeCard");
+  if(!last||!DATA){card.style.display="none";return}
+  let title=null;
+  if(last.kind==="chapter"){const c=DATA.chapters.find(c=>c.no===last.id);if(c)title=c.no+"장 · "+c.title}
+  else{const m=store.get("mytexts",[]).find(m=>m.id===last.id);if(m)title=m.title}
+  if(!title){card.style.display="none";return}
+  const p=getProgress(last.kind,last.id);
+  card.style.display="block";
+  $("resumeInfo").textContent=title+(p?" · 문장 "+(p.sent+1):"");
+  $("resumeBar").style.width=Math.round((p?p.ratio:0)*100)+"%";
+  $("resumeBtn").onclick=()=>openItem(last.kind,last.id,true);
+}
+
+/* ---------- 챕터 목록 ---------- */
+function renderChapters(){
+  if(!DATA)return;
+  let html="";
+  for(const g of GROUPS){
+    html+='<div class="grouptitle"><span class="dot" style="background:'+g.color+'"></span>'+g.name+'</div>';
+    for(const c of DATA.chapters.filter(c=>c.no>=g.from&&c.no<=g.to)){
+      const p=getProgress("chapter",c.no);
+      const pct=p?Math.round(p.ratio*100):0;
+      html+='<div class="chap" style="--gc:'+g.color+'" data-no="'+c.no+'">'
+        +'<div class="no">'+c.no+'</div>'
+        +'<div class="tt"><b>'+esc(c.title)+'</b>'
+        +'<span class="muted">'+c.sentences.length+'문장'+(pct?" · "+pct+"% 들음":"")+'</span>'
+        +(pct?'<div class="progressbar"><i style="width:'+pct+'%"></i></div>':"")
+        +'</div><span class="badge">MP3</span>'
+        +'<a class="dlbtn" href="'+mp3Path(c.no)+'" download="'+dlName(c)+'" aria-label="MP3 다운로드" onclick="event.stopPropagation()">⬇</a>'
+        +'</div>';
+    }
+  }
+  $("chapterList").innerHTML=html;
+  document.querySelectorAll(".chap").forEach(el=>{
+    el.onclick=()=>openItem("chapter",+el.dataset.no,true);
+  });
+}
+function mp3Path(no){return "mp3/ch"+String(no).padStart(2,"0")+".mp3"}
+function dlName(c){return "K-Myeongri_Audiobook_"+String(c.no).padStart(2,"0")+"_"+c.title.replace(/[\\/:*?"<>|]/g,"")+".mp3"}
+
+/* ---------- 내 텍스트 ---------- */
+function splitSentences(text){
+  const parts=text.replace(/\s+/g," ").match(/[^.!?…]+[.!?…]+["')\]]*\s*|[^.!?…]+$/g)||[];
+  return parts.map(s=>s.trim()).filter(Boolean).map(s=>[s,s]);
+}
+function renderMy(){
+  const list=store.get("mytexts",[]);
+  if(!list.length){$("myList").innerHTML='<div class="card muted">아직 추가한 텍스트가 없어요.</div>';return}
+  $("myList").innerHTML=list.map(m=>
+    '<div class="card myitem"><div class="tt"><b>'+esc(m.title)+'</b>'
+    +'<span class="muted">'+m.sentences.length+'문장</span></div>'
+    +'<button class="bigbtn" data-open="'+m.id+'">▶ 듣기</button>'
+    +'<button class="delbtn" data-del="'+m.id+'">삭제</button></div>'
+  ).join("");
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openItem("my",b.dataset.open,true));
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    store.set("mytexts",store.get("mytexts",[]).filter(m=>m.id!==b.dataset.del));
+    renderMy();toast("삭제했어요");
+  });
+}
+function addMyText(title,text){
+  const sentences=splitSentences(text);
+  if(!sentences.length){toast("본문이 비어 있어요");return}
+  const list=store.get("mytexts",[]);
+  list.unshift({id:"m"+Date.now(),title:title||"제목 없음",sentences:sentences});
+  store.set("mytexts",list);
+  $("myTitle").value="";$("myText").value="";
+  renderMy();toast("추가했어요");
+}
+$("myAddBtn").onclick=()=>addMyText($("myTitle").value.trim(),$("myText").value);
+$("myFileBtn").onclick=()=>$("myFile").click();
+$("myFile").addEventListener("change",e=>{
+  const f=e.target.files[0];e.target.value="";
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>addMyText(f.name.replace(/\.txt$/i,""),String(r.result||""));
+  r.onerror=()=>toast("파일을 읽지 못했어요");
+  r.readAsText(f);
+});
+
+/* ---------- 열기 / 본문 ---------- */
+function openItem(kind,id,autoplay){
+  let title,sentences;
+  if(kind==="chapter"){
+    const c=DATA.chapters.find(c=>c.no===id);if(!c)return;
+    title=c.no+"장 · "+c.title;sentences=c.sentences;
+  }else{
+    const m=store.get("mytexts",[]).find(m=>m.id===id);if(!m)return;
+    title=m.title;sentences=m.sentences;
+  }
+  stopPlayback();
+  const cum=[];let acc=0;
+  for(const s of sentences){cum.push(acc);acc+=Math.max(1,(s[1]||s[0]).length)}
+  cur={kind:kind,id:id,title:title,sentences:sentences,cum:cum,totalChars:acc};
+  const p=getProgress(kind,id);
+  curSent=p?Math.min(p.sent,sentences.length-1):0;
+  $("readerTitle").textContent=title;
+  $("readerMeta").textContent=sentences.length+"문장"+(kind==="chapter"?" · MP3 / 브라우저 음성":" · 브라우저 음성");
+  $("readerBody").innerHTML="<p>"+sentences.map((s,i)=>
+    '<span class="sent" data-i="'+i+'">'+esc(s[0])+"</span>").join(" ")+"</p>";
+  document.querySelectorAll("#readerBody .sent").forEach(el=>{
+    el.onclick=()=>{seekToSentence(+el.dataset.i);if(!playing)startPlayback()};
+  });
+  if(kind==="chapter"){
+    audio.src=mp3Path(id);audio.playbackRate=rate;
+    audio.addEventListener("loadedmetadata",function h(){
+      audio.removeEventListener("loadedmetadata",h);
+      if(p&&p.time&&p.time<audio.duration-2)audio.currentTime=p.time;
+      else if(curSent>0&&audio.duration)audio.currentTime=audio.duration*cur.cum[curSent]/cur.totalChars;
+      updatePlayerUI();
+    });
+  }else{
+    audio.removeAttribute("src");audio.load();
+  }
+  show("reader");
+  highlight(false);
+  updatePlayerUI();
+  if(autoplay)startPlayback();
+}
+function highlight(scroll){
+  document.querySelectorAll("#readerBody .sent").forEach((el,i)=>{
+    el.classList.toggle("cur",i===curSent);
+  });
+  if(scroll&&view==="reader"){
+    const el=document.querySelector("#readerBody .sent.cur");
+    if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
+  }
+  if(cur)$("sentInfo").textContent=(curSent+1)+" / "+cur.sentences.length+"문장";
+}
+
+/* ---------- 재생 ---------- */
+function effectiveMode(){return cur&&cur.kind==="my"?"tts":mode}
+function startPlayback(){
+  if(!cur)return;
+  playing=true;
+  if(effectiveMode()==="mp3"){
+    audio.playbackRate=rate;
+    audio.play().catch(()=>{playing=false;updatePlayerUI();toast("재생을 시작하지 못했어요")});
+  }else{
+    speakFrom(curSent);
+  }
+  applyWake();updatePlayerUI();
+}
+function pausePlayback(){
+  playing=false;
+  audio.pause();
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  clearTimeout(ttsTimer);
+  saveProgress();applyWake();updatePlayerUI();
+}
+function stopPlayback(){
+  playing=false;
+  audio.pause();
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  clearTimeout(ttsTimer);
+  applyWake();
+}
+$("playBtn").onclick=()=>{playing?pausePlayback():startPlayback()};
+$("miniPlay").onclick=e=>{e.stopPropagation();playing?pausePlayback():startPlayback()};
+$("mini").onclick=()=>{if(cur)show("reader")};
+$("prevBtn").onclick=()=>seekToSentence(Math.max(0,curSent-1));
+$("nextBtn").onclick=()=>{if(cur)seekToSentence(Math.min(cur.sentences.length-1,curSent+1))};
+$("dlBtn").onclick=()=>{
+  if(!cur||cur.kind!=="chapter")return;
+  const c=DATA.chapters.find(c=>c.no===cur.id);
+  const a=document.createElement("a");
+  a.href=mp3Path(cur.id);a.download=dlName(c);document.body.appendChild(a);a.click();a.remove();
+};
+function seekToSentence(i){
+  if(!cur)return;
+  curSent=i;highlight(true);saveProgress();
+  if(effectiveMode()==="mp3"){
+    if(audio.duration)audio.currentTime=audio.duration*cur.cum[i]/cur.totalChars;
+  }else if(playing){
+    speakFrom(i);
+  }
+  updatePlayerUI();
+}
+$("seek").addEventListener("input",e=>{
+  if(!cur||effectiveMode()!=="mp3"||!audio.duration)return;
+  audio.currentTime=audio.duration*(+e.target.value)/1000;
+});
+
+/* MP3 시간 → 문장 추정 */
+audio.addEventListener("timeupdate",()=>{
+  if(!cur||effectiveMode()!=="mp3"||!audio.duration)return;
+  const pos=audio.currentTime/audio.duration*cur.totalChars;
+  let i=curSent;
+  while(i<cur.sentences.length-1&&cur.cum[i+1]<=pos)i++;
+  while(i>0&&cur.cum[i]>pos)i--;
+  if(i!==curSent){curSent=i;highlight(true);saveProgress()}
+  updatePlayerUI();
+});
+audio.addEventListener("ended",()=>{
+  playing=false;curSent=0;saveProgress();applyWake();updatePlayerUI();
+  toast("챕터를 다 들었어요");
+});
+audio.addEventListener("pause",()=>{if(effectiveMode()==="mp3"&&playing&&!audio.ended){/* 외부 일시정지 반영 */}});
+setInterval(()=>{if(playing)saveProgress()},5000);
+
+/* 브라우저 음성합성 */
+function speakFrom(i){
+  if(!("speechSynthesis" in window)){toast("이 기기는 브라우저 음성을 지원하지 않아요");playing=false;updatePlayerUI();return}
+  speechSynthesis.cancel();clearTimeout(ttsTimer);
+  curSent=i;highlight(true);saveProgress();updatePlayerUI();
+  const text=cur.sentences[i][1]||cur.sentences[i][0];
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="ko-KR";u.rate=rate;
+  const voices=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith("ko"));
+  if(voices.length)u.voice=voices[0];
+  u.onend=()=>{
+    if(!playing||effectiveMode()!=="tts")return;
+    if(i+1<cur.sentences.length)speakFrom(i+1);
+    else{playing=false;curSent=0;saveProgress();applyWake();updatePlayerUI();toast("다 들었어요")}
+  };
+  u.onerror=()=>{if(playing)ttsTimer=setTimeout(()=>{if(playing&&i+1<cur.sentences.length)speakFrom(i+1)},300)};
+  speechSynthesis.speak(u);
+}
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+
+/* ---------- 플레이어 UI ---------- */
+function updatePlayerUI(){
+  const has=!!cur;
+  $("player").classList.toggle("on",has&&view==="reader");
+  $("mini").classList.toggle("on",has&&view!=="reader");
+  if(!has)return;
+  $("playerTitle").textContent=cur.title;
+  $("miniTitle").textContent=cur.title;
+  $("playBtn").textContent=playing?"⏸":"▶";
+  $("miniPlay").textContent=playing?"⏸":"▶";
+  const em=effectiveMode();
+  $("modeMp3").classList.toggle("sel",em==="mp3");
+  $("modeTts").classList.toggle("sel",em==="tts");
+  $("modeMp3").style.display=cur.kind==="chapter"?"":"none";
+  $("dlBtn").style.display=cur.kind==="chapter"?"":"none";
+  if(em==="mp3"&&audio.duration){
+    $("seek").value=Math.round(audio.currentTime/audio.duration*1000);
+    $("timeCur").textContent=fmt(audio.currentTime);
+    $("timeDur").textContent=fmt(audio.duration);
+    $("miniBar").style.width=(audio.currentTime/audio.duration*100)+"%";
+  }else{
+    const ratio=cur.totalChars?cur.cum[curSent]/cur.totalChars:0;
+    $("seek").value=Math.round(ratio*1000);
+    $("timeCur").textContent=(curSent+1)+"문장";
+    $("timeDur").textContent=cur.sentences.length+"문장";
+    $("miniBar").style.width=(ratio*100)+"%";
+  }
+  highlight(false);
+}
+
+/* ---------- 시작 ---------- */
+syncSettings();
+history.replaceState({view:"home",settings:false},"");
+show("home",false);
+fetch("data.json").then(r=>{
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
+}).then(d=>{
+  DATA=d;
+  const total=d.chapters.reduce((a,c)=>a+c.sentences.length,0);
+  $("coverMeta").textContent=d.chapters.length+"개 챕터 · "+total.toLocaleString()+"문장";
+  renderResume();
+  if(view==="chapters")renderChapters();
+}).catch(()=>{
+  $("coverMeta").textContent="본문을 불러오지 못했어요. 새로고침해 주세요.";
+  toast("본문을 불러오지 못했어요");
+});
+</script>
+</body>
+</html>
