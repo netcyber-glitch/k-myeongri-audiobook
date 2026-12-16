@@ -7,7 +7,8 @@
 정제해 추가해 들을 수도 있습니다. 추가한 텍스트와 듣던 위치는 방문자 기기에만
 저장됩니다.
 
-- 듣기: https://netcyber-glitch.github.io/k-myeongri-audiobook/
+- 듣기 (Phonon 음성합성 포함): https://muse.ai/s/wangcobo-sajuhag-ibmunpyeon-deudgi-wi6xix0ol6xumxo/7ZMZ4cfo-cPtxOaglcPjM1_toiprsK_mGQdVBh8adTk
+- 듣기 (GitHub Pages): https://netcyber-glitch.github.io/k-myeongri-audiobook/
 - 소스: https://github.com/netcyber-glitch/k-myeongri-audiobook
 - 구성: 챕터 41개, 남성·여성 목소리 MP3, 총 약 5시간 17분
 - 본문 폰트: LXGW WenKai KR 등 공개 폰트 선택 가능 (한글·한자 따로 선택)
