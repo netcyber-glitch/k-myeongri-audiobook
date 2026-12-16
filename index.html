@@ -788,7 +788,8 @@ const HANJA_READ=(()=>{const pairs=
 "山산川천江강河하湖호海해星성雲운雨우雪설風풍雷뢰電전草초葉엽根근枝지果과實실鳥조魚어獸수龍룡虎호牛우豕시犬견"+
 "頭두面면目목耳이鼻비口구手수足족肝간肺폐腎신脾비胃위骨골血혈肉육皮피毛모髮발"+
 "一일二이三삼七칠九구百백千천萬만億억來래去거出출入입開개閉폐始시終종起기落락升승降강進진退퇴動동靜정變변成성敗패勝승負부失실"+
-"捷첩徑경昌창堂당將장孤고寡과宿숙紅홍鸞란元원怨원嗔진方방半반暗암爭쟁妬투爐노劍검鋒봉澗간城성白백蠟랍楊양柳류泉천溪계屋옥沙사桑상柘자";
+"捷첩徑경昌창堂당將장孤고寡과宿숙紅홍鸞란元원怨원嗔진方방半반暗암爭쟁妬투爐노劍검鋒봉澗간城성白백蠟랍楊양柳류泉천溪계屋옥沙사桑상柘자"+
+"滴적髓수窮궁寶보鑑감眞진詮전淵연探탐源원徵징";
 const m={};for(let i=0;i+1<pairs.length;i+=2)m[pairs[i]]=pairs[i+1];return m})();
 function hanjaRead(s){return [...s].map(c=>HANJA_READ[c]||"").join("")}
 /* ---------- 학습 독음 ---------- */
@@ -803,8 +804,14 @@ const LEARN_MAP={
  "年干":"연주 천간","月干":"월주 천간","日干":"일주 천간","時干":"시주 천간",
  "年支":"연주 지지","月支":"월주 지지","日支":"일주 지지","時支":"시주 지지"
 };
+/* 고전 제목 등 최장 일치로 읽어야 하는 용어 */
+const TERM_MAP={
+ "滴天髓":"적천수","窮通寶鑑":"궁통보감","子平眞詮":"자평진전",
+ "淵海子平":"연해자평","命理探源":"명리탐원","四柱捷徑":"사주첩경"
+};
 /* 한자 연속 문자열 하나의 학습 독음. 해당 없으면 null */
 function learningReading(seq){
+  if(TERM_MAP[seq])return TERM_MAP[seq];
   if(LEARN_MAP[seq])return LEARN_MAP[seq];
   const chars=[...seq];
   if(chars.length>=3&&chars.every(c=>STEM_OHAENG[c]))
@@ -813,13 +820,28 @@ function learningReading(seq){
     return chars.map(c=>BRANCH_OHAENG[c]).join(", ");
   if(seq==="辛")return "천간의 신";
   if(seq==="申")return "지지의 신";
-  /* 庚金辛金처럼 학습 용어가 이어진 경우 부분별로 풀어요 */
-  if(Object.keys(LEARN_MAP).some(k=>seq.includes(k))){
+  /* 庚金辛金처럼 학습 용어가 이어진 경우 최장 일치로 부분별로 풀어요 */
+  if(Object.keys(LEARN_MAP).some(k=>seq.includes(k))||
+     Object.keys(TERM_MAP).some(k=>seq.includes(k))){
     let out="",i=0;
     while(i<chars.length){
-      const pair=chars.slice(i,i+2).join("");
-      if(LEARN_MAP[pair]){out+=(out?" ":"")+LEARN_MAP[pair];i+=2}
-      else{out+=HANJA_READ[chars[i]]||"";i++}
+      let matched=null,len=0;
+      for(let n=Math.min(4,chars.length-i);n>=2;n--){
+        const part=chars.slice(i,i+n).join("");
+        if(TERM_MAP[part]||LEARN_MAP[part]){matched=part;len=n;break}
+      }
+      if(matched){
+        let val=TERM_MAP[matched]||LEARN_MAP[matched];
+        /* 天干辛金·地支申金처럼 앞말이 이미 천간·지지를 말하면 겹치지 않게 */
+        const prev2=chars.slice(Math.max(0,i-2),i).join("");
+        if((prev2==="天干"&&val.startsWith("천간"))||
+           (prev2==="地支"&&val.startsWith("지지")))val=hanjaRead(matched);
+        out+=(out&&!out.endsWith(" ")?" ":"")+val;
+        i+=len;
+      }else{
+        out+=HANJA_READ[chars[i]]||"";
+        i++;
+      }
     }
     return out||null;
   }
@@ -834,12 +856,32 @@ function applyLearningRaw(s){
     if(learn&&(read===hanjaRead(han)))return learn;
     return m;
   });
-  return s.replace(/[一-鿿]+/g,seq=>learningReading(seq)||seq);
+  return s.replace(/[一-鿿]+/g,(seq,offset,whole)=>{
+    const learn=learningReading(seq);
+    if(!learn)return seq;
+    /* 天干의 辛金·천간의 甲木처럼 앞말이 이미 천간·지지를 말하면 겹치지 않게 */
+    const before=whole.slice(0,offset);
+    if(learn.startsWith("천간")&&/(天干|천간)(의|인|은|는|이|가)?\s*$/.test(before))
+      return hanjaRead(seq);
+    if(learn.startsWith("지지")&&/(地支|지지)(의|인|은|는|이|가)?\s*$/.test(before))
+      return hanjaRead(seq);
+    return learn;
+  });
 }
 /* 표시용 원문의 한자를 근거로 낭독용 문장의 일반 독음을 학습 독음으로 교체 (챕터 음성용) */
 function learningSpeech(disp,speech){
   if(!learnOn||!disp)return speech;
-  let out=speech,cursor=0;
+  /* 이미 저장된 문장의 천간·지지 중복도 정리 */
+  let out=speech
+    .replace(/천간의\s+천간의(?=\s)/g,"천간의")
+    .replace(/천간\s+천간의(?=\s)/g,"천간의")
+    .replace(/천간의\s+천간(?=\s)/g,"천간의")
+    .replace(/천간\s+천간(?=\s)/g,"천간")
+    .replace(/지지의\s+지지의(?=\s)/g,"지지의")
+    .replace(/지지\s+지지의(?=\s)/g,"지지의")
+    .replace(/지지의\s+지지(?=\s)/g,"지지의")
+    .replace(/지지\s+지지(?=\s)/g,"지지");
+  let cursor=0;
   const seqs=disp.match(/[一-鿿]+/g)||[];
   for(const seq of seqs){
     const learn=learningReading(seq);
@@ -848,6 +890,13 @@ function learningSpeech(disp,speech){
     if(!generic||generic===learn)continue;
     const idx=out.indexOf(generic,cursor);
     if(idx<0)continue;
+    /* 정제본처럼 이미 학습 독음이 적용됐거나 앞말이 천간·지지를 말하면 다시 붙이지 않음 */
+    const before=out.slice(0,idx);
+    if((learn.startsWith("천간")&&/천간(의|인|은|는|이|가)?\s*$/.test(before))||
+       (learn.startsWith("지지")&&/지지(의|인|은|는|이|가)?\s*$/.test(before))){
+      cursor=idx+generic.length;
+      continue;
+    }
     out=out.slice(0,idx)+learn+out.slice(idx+generic.length);
     cursor=idx+learn.length;
     /* 교체 뒤 조사 받침 맞춤 (신금를 → 신금을) */
