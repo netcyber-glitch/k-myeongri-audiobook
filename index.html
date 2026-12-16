@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K-Myeongri Audiobook — 왕초보 사주학 입문편</title>
-<meta name="description" content="낭월 왕초보 사주학 입문편을 챕터별 MP3와 브라우저 음성으로 듣는 오디오북">
+<title>K명리 Audio Book</title>
+<meta name="description" content="K명리 Audio Book — 낭월 왕초보 사주학 입문편을 챕터별 MP3와 브라우저 음성으로 듣는 오디오북">
 <style>
 :root{
   --bg:#f4efe6; --card:#fffdf7; --ink:#2b2418; --muted:#8a7d63; --line:#e5dbc4;
@@ -116,12 +116,29 @@ textarea{min-height:130px;resize:vertical}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;background:#2b2418;color:#fdf6e3;border-radius:999px;padding:9px 18px;font-size:14px;z-index:60;display:none;box-shadow:0 10px 26px rgba(0,0,0,.3)}
 .toast.on{display:block}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 30px}
+.hlogo{width:34px;height:34px;border-radius:50%;background:#fdf6e3;object-fit:cover;flex:none;box-shadow:0 3px 10px rgba(84,60,25,.18)}
+.cover .logowrap{width:104px;height:104px;border-radius:50%;background:#fdf6e3;display:grid;place-items:center;margin-bottom:16px;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 0 3px rgba(138,90,43,.25)}
+.cover .logowrap img{width:92px;height:92px;object-fit:contain}
+.booklisttitle{font-weight:800;font-size:16px;margin:20px 2px 10px}
+.bookcard{display:flex;gap:16px;width:100%;text-align:left;cursor:pointer;align-items:center}
+.bookcard:active{transform:translateY(1px)}
+.bookcover{flex:none;width:84px;height:112px;border-radius:6px 12px 12px 6px;background:linear-gradient(150deg,#4a3421,#241708);box-shadow:6px 8px 18px rgba(60,40,15,.35),inset 4px 0 8px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px}
+.bookcover .logowrap{width:56px;height:56px;border-radius:50%;background:#fdf6e3;display:grid;place-items:center}
+.bookcover .logowrap img{width:50px;height:50px;object-fit:contain}
+.bookcover .bt{color:#fdf6e3;font-size:11px;font-weight:700;text-align:center;line-height:1.35}
+.bookcard .binfo{flex:1;min-width:0}
+.bookcard .binfo b{font-size:17px;display:block}
+.refinerow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 2px}
+.refinepreview{display:none;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 12px;font-size:14px}
+.refinepreview.on{display:block}
+.refinepreview .snip{color:var(--muted);font-size:13px;margin-top:4px;word-break:break-all}
 </style>
 </head>
 <body>
 <header>
   <button class="iconbtn" id="backBtn" aria-label="뒤로" style="visibility:hidden">←</button>
-  <div class="htitle" id="headerTitle">K-Myeongri Audiobook</div>
+  <img class="hlogo" src="kmyeongri-symbol.png" alt="K명리 로고">
+  <div class="htitle" id="headerTitle">K명리 Audio Book</div>
   <button class="iconbtn" id="settingsBtn" aria-label="설정">⚙</button>
 </header>
 
@@ -131,9 +148,10 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 30p
     <div class="coverwrap">
       <div class="cover">
         <div class="ohaeng"><span style="background:var(--mok)"></span><span style="background:var(--hwa)"></span><span style="background:var(--to)"></span><span style="background:var(--geum)"></span><span style="background:var(--su)"></span></div>
-        <h1>K-Myeongri<br>Audiobook</h1>
-        <div class="sub">왕초보 사주학 입문편 · 낭월</div>
-        <div class="meta" id="coverMeta">챕터 불러오는 중…</div>
+        <div class="logowrap"><img src="kmyeongri-symbol.png" alt="K명리 로고"></div>
+        <h1>K명리 Audio Book</h1>
+        <div class="sub">명리 오디오북 서재</div>
+        <div class="meta" id="coverMeta">책 불러오는 중…</div>
       </div>
       <div class="covershadow"></div>
     </div>
@@ -143,13 +161,14 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 30p
       <div class="progressbar"><i id="resumeBar"></i></div>
       <p style="margin:14px 0 2px"><button class="bigbtn" id="resumeBtn">▶ 이어서 듣기</button></p>
     </div>
+    <div class="booklisttitle">북 리스트</div>
+    <div id="bookList"></div>
     <div class="menurow">
-      <button class="card" id="goChapters"><div class="big">📚</div><h2>챕터 목록</h2><div class="muted">이야기 · 천간 · 지지 · 육친</div></button>
       <button class="card" id="goMy"><div class="big">✍️</div><h2>내 텍스트</h2><div class="muted">내 글을 넣어 듣기</div></button>
     </div>
     <div class="card">
       <h2>듣는 방법</h2>
-      <div class="muted">챕터 MP3로 바로 듣거나, 브라우저 음성으로 문장 단위로 들을 수 있어요. 챕터 MP3를 내려받으면 폰 기본 플레이어로 화면을 꺼도 들을 수 있어요. 이어듣기 위치와 내 텍스트는 이 기기에만 저장돼요.</div>
+      <div class="muted">챕터 MP3로 바로 듣거나, 브라우저 음성으로 문장 단위로 들을 수 있어요. MP3 목소리는 설정에서 남성 부드러운·여성 따뜻한 중에서 고를 수 있어요. 챕터 MP3를 내려받으면 폰 기본 플레이어로 화면을 꺼도 들을 수 있어요. 이어듣기 위치와 내 텍스트는 이 기기에만 저장돼요.</div>
     </div>
   </section>
 
@@ -171,6 +190,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 30p
       <h2>텍스트 추가</h2>
       <input type="text" id="myTitle" placeholder="제목">
       <textarea id="myText" placeholder="읽어 줄 본문을 붙여넣으세요"></textarea>
+      <div class="refinerow">
+        <div><div class="lab" style="font-weight:600">정제해서 저장</div><div class="muted">이상한 글자·구분선 제거, 끊긴 문장 합치기, 한자 읽기 변환</div></div>
+        <button class="switch" id="refineToggle" aria-label="정제해서 저장"></button>
+      </div>
+      <div class="refinepreview" id="refinePreview"></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="bigbtn" id="myAddBtn">추가하기</button>
         <button class="bigbtn" id="myFileBtn" style="background:var(--accent2)">파일 불러오기</button>
@@ -181,7 +205,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 30p
     <div id="myList"></div>
   </section>
 </main>
-<footer>낭월 《왕초보 사주학》 입문편 · K-Myeongri Audiobook</footer>
+<footer>K명리 Audio Book · 낭월 《왕초보 사주학》 입문편</footer>
 
 <!-- 플레이어 -->
 <div class="player" id="player">
@@ -215,6 +239,10 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 30p
       <div class="seg"><button id="setModeMp3">MP3</button><button id="setModeTts">음성</button></div>
     </div>
     <div class="setrow">
+      <div><div class="lab">MP3 목소리</div><div class="desc">남성 부드러운 · 여성 따뜻한</div></div>
+      <div class="seg"><button id="setVoiceMale">남성</button><button id="setVoiceFemale">여성</button></div>
+    </div>
+    <div class="setrow">
       <div><div class="lab">화면 켜짐 유지</div><div class="desc" id="wakeDesc">재생 중에 화면이 꺼지지 않아요</div></div>
       <button class="switch" id="wakeToggle" aria-label="화면 켜짐 유지"></button>
     </div>
@@ -245,9 +273,17 @@ const GROUPS=[
   {name:"육친",from:32,to:41,color:"var(--to)"}
 ];
 let DATA=null;
+/* 북 리스트: 책을 추가할 때 여기에 항목을 더하면 홈에 카드가 생겨요 */
+const BOOKS=[
+  {id:"wangchobo1",title:"왕초보 사주학 입문편",author:"낭월",cover:"kmyeongri-symbol.png",
+   desc:"이야기 · 천간 · 지지 · 육친",chapters:()=>DATA?DATA.chapters:[]}
+];
+let curBook=BOOKS[0];
 let view="home";
 let settingsOpen=false;
 let mode=store.get("mode","mp3");
+let voice=store.get("voice","male");   // male: 남성 부드러운, female: 여성 따뜻한
+let refineOn=store.get("refine",true);
 let rate=store.get("rate",1);
 let fontSize=store.get("fontSize",17);
 let wakeOn=store.get("wake",false);
@@ -268,9 +304,9 @@ function show(v,push){
   $("view-"+v).classList.add("on");
   $("backBtn").style.visibility=(v==="home")?"hidden":"visible";
   $("headerTitle").textContent=
-    v==="chapters"?"챕터 목록":v==="my"?"내 텍스트":
-    v==="reader"&&cur?cur.title:"K-Myeongri Audiobook";
-  if(v==="home")renderResume();
+    v==="chapters"?curBook.title:v==="my"?"내 텍스트":
+    v==="reader"&&cur?cur.title:"K명리 Audio Book";
+  if(v==="home"){renderResume();renderBooks()}
   if(v==="chapters")renderChapters();
   if(v==="my")renderMy();
   updatePlayerUI();
@@ -284,8 +320,23 @@ window.addEventListener("popstate",e=>{
   if(st.settings&&!settingsOpen){openSettings(false);return}
   show(st.view||"home",false);
 });
-$("goChapters").onclick=()=>show("chapters");
 $("goMy").onclick=()=>show("my");
+function renderBooks(){
+  $("bookList").innerHTML=BOOKS.map(b=>{
+    const chs=b.chapters();
+    const total=chs.reduce((a,c)=>a+c.sentences.length,0);
+    return '<button class="card bookcard" data-book="'+b.id+'">'
+      +'<div class="bookcover"><div class="logowrap"><img src="'+b.cover+'" alt="K명리 로고"></div>'
+      +'<div class="bt">'+esc(b.title)+'</div></div>'
+      +'<div class="binfo"><b>'+esc(b.title)+'</b>'
+      +'<span class="muted">'+esc(b.author)+' · '+esc(b.desc)+'</span><br>'
+      +'<span class="muted">'+(chs.length?chs.length+"개 챕터 · "+total.toLocaleString()+"문장":"불러오는 중…")+'</span>'
+      +'</div><span class="muted" style="font-size:20px">›</span></button>';
+  }).join("");
+  document.querySelectorAll("[data-book]").forEach(el=>{
+    el.onclick=()=>{curBook=BOOKS.find(b=>b.id===el.dataset.book)||BOOKS[0];show("chapters")};
+  });
+}
 
 /* ---------- 설정 팝업 ---------- */
 function openSettings(push){
@@ -302,6 +353,8 @@ $("settingsOverlay").addEventListener("click",e=>{if(e.target.id==="settingsOver
 function syncSettings(){
   $("setModeMp3").classList.toggle("sel",mode==="mp3");
   $("setModeTts").classList.toggle("sel",mode==="tts");
+  $("setVoiceMale").classList.toggle("sel",voice==="male");
+  $("setVoiceFemale").classList.toggle("sel",voice==="female");
   $("wakeToggle").classList.toggle("on",wakeOn);
   if(!("wakeLock" in navigator)){$("wakeToggle").disabled=true;$("wakeDesc").textContent="이 기기에서는 지원하지 않아요"}
   $("fsVal").textContent=fontSize+"px";
@@ -314,6 +367,26 @@ function setMode(m){
 }
 $("setModeMp3").onclick=()=>setMode("mp3");
 $("setModeTts").onclick=()=>setMode("tts");
+$("setVoiceMale").onclick=()=>setVoice("male");
+$("setVoiceFemale").onclick=()=>setVoice("female");
+function setVoice(v){
+  if(v===voice){syncSettings();return}
+  voice=v;store.set("voice",v);syncSettings();
+  if(view==="chapters")renderChapters();
+  if(cur&&cur.kind==="chapter"&&effectiveMode()==="mp3"){
+    const ratio=audio.duration?audio.currentTime/audio.duration
+      :(cur.totalChars?cur.cum[curSent]/cur.totalChars:0);
+    const wasPlaying=playing;
+    audio.src=mp3Path(cur.id);audio.playbackRate=rate;
+    audio.addEventListener("loadedmetadata",function h(){
+      audio.removeEventListener("loadedmetadata",h);
+      if(audio.duration)audio.currentTime=audio.duration*ratio;
+      if(wasPlaying)audio.play().catch(()=>{});
+      updatePlayerUI();
+    });
+  }
+  toast(v==="female"?"여성 따뜻한 목소리로 바꿨어요":"남성 부드러운 목소리로 바꿨어요");
+}
 $("modeMp3").onclick=()=>setMode("mp3");
 $("modeTts").onclick=()=>setMode("tts");
 $("fsMinus").onclick=()=>{fontSize=Math.max(14,fontSize-1);store.set("fontSize",fontSize);syncSettings()};
@@ -386,10 +459,83 @@ function renderChapters(){
     el.onclick=()=>openItem("chapter",+el.dataset.no,true);
   });
 }
-function mp3Path(no){return "mp3/ch"+String(no).padStart(2,"0")+".mp3"}
-function dlName(c){return "K-Myeongri_Audiobook_"+String(c.no).padStart(2,"0")+"_"+c.title.replace(/[\\/:*?"<>|]/g,"")+".mp3"}
+function mp3Path(no){return (voice==="female"?"mp3-female/":"mp3/")+"ch"+String(no).padStart(2,"0")+".mp3"}
+function dlName(c){return "K명리_Audio_Book_"+String(c.no).padStart(2,"0")+"_"+c.title.replace(/[\\/:*?"<>|]/g,"")+(voice==="female"?"_여성":"_남성")+".mp3"}
 
 /* ---------- 내 텍스트 ---------- */
+/* 명리 기본 한자 읽기 사전 */
+const HANJA_READ=(()=>{const pairs=
+"甲갑乙을丙병丁정戊무己기庚경辛신壬임癸계子자丑축寅인卯묘辰진巳사午오未미申신酉유戌술亥해"+
+"木목火화土토金금水수陰음陽양五오行행天천干간地지支지十십神신比비肩견劫겁財재食식傷상官관偏편正정印인"+
+"六육親친父부母모兄형弟제姉자妹매夫부妻처息식祖조上상命명理리四사柱주八팔字자運운歲세大대年년月월日일時시分분秒초"+
+"局국合합沖충刑형破파害해空공亡망殺살貴귀桃도花화驛역馬마華화蓋개羊양刃인祿록旺왕相상休휴囚수剋극制제化화通통調조候후"+
+"用용喜희忌기閑한仇구病병藥약衰쇠强강弱약從종格격沐목浴욕冠관帶대臨임帝제墓묘絕절胎태養양納납音음"+
+"乾건坤곤震진巽손坎감離리艮간兌태卦괘爻효象상辭사紫자微미斗두數수宮궁主주"+
+"生생死사心심身신言언語어文문字자學학問문先선後후前전左좌右우中중外외內내小소多다少소高고低저長장短단新신舊구古고今금"+
+"東동西서南남北북春춘夏하秋추冬동人인間간世세界계國국家가有유無무是시不불可가能능得득知지見견聞문思사想상情정"+
+"愛애恨한怒노哀애樂락苦고痛통安안平평和화順순逆역吉길凶흉福복禍화物물業업職직商상農농工공醫의法법道도德덕仁인義의禮례智지信신忠충孝효"+
+"山산川천江강河하湖호海해星성雲운雨우雪설風풍雷뢰電전草초葉엽根근枝지果과實실鳥조魚어獸수龍룡虎호牛우豕시犬견"+
+"頭두面면目목耳이鼻비口구手수足족肝간肺폐腎신脾비胃위骨골血혈肉육皮피毛모髮발"+
+"一일二이三삼七칠九구百백千천萬만億억來래去거出출入입開개閉폐始시終종起기落락升승降강進진退퇴動동靜정變변成성敗패勝승負부失실"+
+"昌창堂당將장孤고寡과宿숙紅홍鸞란元원怨원嗔진方방半반暗암爭쟁妬투爐노劍검鋒봉澗간城성白백蠟랍楊양柳류泉천溪계屋옥沙사桑상柘자";
+const m={};for(let i=0;i+1<pairs.length;i+=2)m[pairs[i]]=pairs[i+1];return m})();
+function hanjaRead(s){return [...s].map(c=>HANJA_READ[c]||"").join("")}
+/* 텍스트 정제: 표시용/낭독용 문장 쌍과 바뀐 곳 수를 돌려줘요 */
+function refineText(text){
+  let changes=0;
+  const rep=(s,re,fn)=>typeof fn==="function"
+    ?s.replace(re,(...a)=>{changes++;return fn(...a)})
+    :s.replace(re,(...a)=>{changes++;return fn.replace(/\$(\d)/g,(m,n)=>a[+n]||"")});
+  let t=String(text||"").normalize("NFKC");
+  t=rep(t,/[\uE000-\uF8FF\uFFFD\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+  const paras=[];
+  for(const block of t.split(/\n\s*\n/)){
+    const lines=block.split("\n").map(l=>l.trim()).filter(l=>{
+      if(!l)return false;
+      if(/^[=\-#*~_]{3,}$/.test(l)){changes++;return false}
+      return true;
+    });
+    if(lines.length)paras.push(lines.reduce((acc,l)=>{
+      if(!acc)return l;
+      if(/(니다|요)$/.test(acc)&&/^[가-힣]/.test(l)&&!/^(만|요)/.test(l)){changes++;return acc+". "+l}
+      return acc+" "+l;
+    },""));
+  }
+  t=paras.join("\n");
+  t=rep(t,/(입니|합니|습니|됩니|아닙니) 다/g,"$1다");
+  t=rep(t,/(니다)(?=(?!만|요)[가-힣])/g,"$1. ");
+  t=rep(t,/\.{3,}/g,"…");
+  t=rep(t,/\?{2,}/g,"?");
+  t=rep(t,/!{2,}/g,"!");
+  t=rep(t,/~{2,}/g,"~");
+  const sentences=[];
+  for(const para of t.split("\n")){
+    const parts=para.replace(/\s+/g," ").match(/[^.!?…]+[.!?…]+["')\]]*\s*|[^.!?…]+$/g)||[];
+    for(let raw of parts){
+      let disp=raw.trim();
+      if(!disp)continue;
+      const before=disp;
+      disp=disp.replace(/\s+([,.?!…])/g,"$1");
+      if(/[가-힣"')\]]$/.test(disp))disp+=".";
+      if(disp!==before)changes++;
+      let speech=disp;
+      speech=rep(speech,/([가-힣]+)\(([一-鿿]+)\)/g,(m,word,han)=>{
+        const read=hanjaRead(han);
+        if(!read)return word;
+        if(word===read||word.endsWith(read))return word;
+        return word+" "+read;
+      });
+      speech=speech.replace(/\(([^)]*)\)/g," $1 ");
+      speech=rep(speech,/[一-鿿]/g,c=>HANJA_READ[c]||"");
+      speech=speech.replace(/[=~^_<>|\\]/g," ").replace(/\s+/g," ").trim();
+      if(speech&&!/[.!?…]$/.test(speech))speech+=".";
+      sentences.push([disp,speech||disp]);
+    }
+  }
+  return {sentences:sentences,changes:changes,
+    before:String(text||"").length,
+    after:sentences.reduce((a,s)=>a+s[0].length+1,0)};
+}
 function splitSentences(text){
   const parts=text.replace(/\s+/g," ").match(/[^.!?…]+[.!?…]+["')\]]*\s*|[^.!?…]+$/g)||[];
   return parts.map(s=>s.trim()).filter(Boolean).map(s=>[s,s]);
@@ -409,14 +555,39 @@ function renderMy(){
     renderMy();toast("삭제했어요");
   });
 }
+function syncRefine(){
+  $("refineToggle").classList.toggle("on",refineOn);
+  updateRefinePreview();
+}
+let previewTimer=null;
+function updateRefinePreview(){
+  const box=$("refinePreview");
+  const text=$("myText").value;
+  if(!refineOn||!text.trim()){box.classList.remove("on");box.innerHTML="";return}
+  const r=refineText(text);
+  const snip=r.sentences.slice(0,2).map(s=>s[0]).join(" ");
+  box.innerHTML="정제 미리보기: "+r.before.toLocaleString()+"자 → "+r.after.toLocaleString()
+    +"자 · 바뀐 곳 "+r.changes.toLocaleString()+"곳 · "+r.sentences.length+"문장"
+    +'<div class="snip">'+esc(snip.slice(0,160))+(snip.length>160?"…":"")+"</div>";
+  box.classList.add("on");
+}
+$("refineToggle").onclick=()=>{
+  refineOn=!refineOn;store.set("refine",refineOn);syncRefine();
+};
+$("myText").addEventListener("input",()=>{
+  clearTimeout(previewTimer);previewTimer=setTimeout(updateRefinePreview,300);
+});
 function addMyText(title,text){
-  const sentences=splitSentences(text);
+  let sentences,changes=0;
+  if(refineOn){const r=refineText(text);sentences=r.sentences;changes=r.changes}
+  else sentences=splitSentences(text);
   if(!sentences.length){toast("본문이 비어 있어요");return}
   const list=store.get("mytexts",[]);
   list.unshift({id:"m"+Date.now(),title:title||"제목 없음",sentences:sentences});
   store.set("mytexts",list);
-  $("myTitle").value="";$("myText").value="";
-  renderMy();toast("추가했어요");
+  $("myTitle").value="";$("myText").value="";updateRefinePreview();
+  renderMy();
+  toast(refineOn?"정제해서 추가했어요 ("+changes+"곳)":"추가했어요");
 }
 $("myAddBtn").onclick=()=>addMyText($("myTitle").value.trim(),$("myText").value);
 $("myFileBtn").onclick=()=>$("myFile").click();
@@ -424,7 +595,12 @@ $("myFile").addEventListener("change",e=>{
   const f=e.target.files[0];e.target.value="";
   if(!f)return;
   const r=new FileReader();
-  r.onload=()=>addMyText(f.name.replace(/\.txt$/i,""),String(r.result||""));
+  r.onload=()=>{
+    $("myTitle").value=f.name.replace(/\.txt$/i,"");
+    $("myText").value=String(r.result||"");
+    updateRefinePreview();
+    toast("불러왔어요. 확인 후 추가하세요");
+  };
   r.onerror=()=>toast("파일을 읽지 못했어요");
   r.readAsText(f);
 });
@@ -486,7 +662,8 @@ function startPlayback(){
   playing=true;
   if(effectiveMode()==="mp3"){
     audio.playbackRate=rate;
-    audio.play().catch(()=>{playing=false;updatePlayerUI();toast("재생을 시작하지 못했어요")});
+    audio.play().catch(()=>{playing=false;updatePlayerUI();
+      toast(voice==="female"?"여성 목소리 MP3를 아직 준비 중이에요":"재생을 시작하지 못했어요")});
   }else{
     speakFrom(curSent);
   }
@@ -547,6 +724,11 @@ audio.addEventListener("ended",()=>{
   toast("챕터를 다 들었어요");
 });
 audio.addEventListener("pause",()=>{if(effectiveMode()==="mp3"&&playing&&!audio.ended){/* 외부 일시정지 반영 */}});
+audio.addEventListener("error",()=>{
+  if(!cur||cur.kind!=="chapter"||!audio.getAttribute("src"))return;
+  playing=false;applyWake();updatePlayerUI();
+  toast(voice==="female"?"여성 목소리 MP3를 아직 준비 중이에요":"MP3를 불러오지 못했어요");
+});
 setInterval(()=>{if(playing)saveProgress()},5000);
 
 /* 브라우저 음성합성 */
@@ -601,6 +783,7 @@ function updatePlayerUI(){
 
 /* ---------- 시작 ---------- */
 syncSettings();
+syncRefine();
 history.replaceState({view:"home",settings:false},"");
 show("home",false);
 fetch("data.json").then(r=>{
@@ -609,7 +792,8 @@ fetch("data.json").then(r=>{
 }).then(d=>{
   DATA=d;
   const total=d.chapters.reduce((a,c)=>a+c.sentences.length,0);
-  $("coverMeta").textContent=d.chapters.length+"개 챕터 · "+total.toLocaleString()+"문장";
+  $("coverMeta").textContent="책 "+BOOKS.length+"권 · "+d.chapters.length+"개 챕터 · "+total.toLocaleString()+"문장";
+  renderBooks();
   renderResume();
   if(view==="chapters")renderChapters();
 }).catch(()=>{
