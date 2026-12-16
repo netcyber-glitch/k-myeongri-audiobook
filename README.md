@@ -2,6 +2,12 @@
 
 현재 버전: v1.0.1 (변경 기록은 CHANGELOG.md)
 
+> 정식 공개본(Phonon 음성합성 포함)은 Muse 공개 링크에서 들을 수 있습니다:
+> https://muse.ai/s/wangcobo-sajuhag-ibmunpyeon-deudgi-wi6xix0ol6xumxo/7ZMZ4cfo-cPtxOaglcPjM1_toiprsK_mGQdVBh8adTk
+> GitHub 버전은 Phonon 모델 라이선스(비상업용) 때문에 음성합성이 빠진 간이판입니다.
+> 버전과 변경 기록은 이 저장소에서 관리합니다.
+
+
 낭월 박주현 선생의 《왕초보 사주학》 입문편을 귀로 읽는 오디오북입니다.
 
 정제본 텍스트와 챕터별 MP3로 듣고, 남성·여성 목소리를 골라 들을 수 있습니다.
